@@ -1,3 +1,5 @@
+WORK IN PROGRESS
+
 Redis keeps all its data in memory, and so it is important to optimize memory usage. This document explains several strategies to reduce memory overheads. This document builds up on the [official memory optimization notes on redis.io](http://redis.io/topics/memory-optimization), so you should read that document first.
 
 ## Special Encoding for Small Aggregate Objects
@@ -18,6 +20,7 @@ How do you choose the best values for these parameters? Analyze your data.
 TBD : Explain how memory analyzer can help identifying the right values for these parameters.
 
 ## Avoid multiple databases
+
 
 ## Use Integer IDs
 

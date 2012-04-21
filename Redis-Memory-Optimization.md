@@ -15,24 +15,37 @@ The following directives control when this special encoding is used :
     zset-max-ziplist-entries 128
     zset-max-ziplist-value 64
 
-How do you choose the best values for these parameters? Analyze your data.
+To optimize memory usage, you would need to tweak the above settings based on your data. Here is where memory analyzer proves useful.
 
 TBD : Explain how memory analyzer can help identifying the right values for these parameters.
 
-## Avoid multiple databases
+## Integer Sets - 16, 32 or 64 bits
 
+## Avoid Strings smaller than 200 bytes
+
+String data type has an overhead of about about 90 bytes on a 64 bit machine. In other words, calling `set foo bar` uses about 96 bytes, of which 90 bytes is overhead.
 
 ## Use Integer IDs
 
-## Avoid Strings smaller than 100 bytes
-
-## Use key expiry judiciously
-
-## Optimize for small maps, lists and sorted sets
-
-## Integer Sets - 16, 32 or 64 bits
+Always use integer ids for objects. See http://stackoverflow.com/questions/10109921/username-or-id-for-keys-in-redis/10110407#10110407
 
 ## Use lists instead of dictionaries for small, consistent objects
+
+Lets say you want to store user details in Redis. The logical data structure is a Hash. For example, you would do this - `hmset user:123 id 123 firstname Sripathi lastname Krishnan location Mumbai twitter srithedabbler`. 
+
+Now, Redis 2.6 will store this internally as a Zip List; you can confirm by running `debug object user:123` and look at the encoding field. In this encoding, key value pairs are stored sequentially, so the user object we created above would roughly look like this `["firstname", "Sripathi", "lastname", "Krishnan", "location", "Mumbai", "twitter", "srithedabbler"]`
+
+Now, if you create a second user, the keys will be duplicated. If you have a million users, well, its a big waste repeating the keys again.
+
+To get around this, we can borrow a concept from Python - [NamedTuples](http://docs.python.org/library/collections.html#collections.namedtuple). A NamedTuple is simply a read-only list, but with some magic to make that list look like a dictionary.
+
+Your application needs to maintain a mapping from field names to indexes. So, "firstname" => 0, "lastname" => 1 and so on. Then, you simply create a list instead of a hash, like this - `lpush user:123 Sripathi Krishnan Mumbai srithedabbler`. With the right abstractions in your application, you can save significant memory.
+
+Don't use this technique if - 
+ 1. You have less than 50,000 objects
+ 2. Your objects are not regular i.e. some users have lots of information, others very little.
+
+The memory analyzer output has a column "bytes_saved_if_converted_to_list" against every hash. Sum up this column and see how much memory you'd save if you make that change. If it is significant and worth the added complexity, go ahead and make that change.
 
 ## Use Bitmaps to encode data
 

@@ -4,9 +4,9 @@ Redis keeps all its data in memory, and so it is important to optimize memory us
 
 ## Special Encoding for Small Aggregate Objects
 
-Redis uses a special, memory-efficient encoding if a list, sorted set or hash contains few elements, or if the size of each element is less than a threshold. 
+Redis uses a special, memory-efficient encoding if a list, sorted set or hash contains a) small number of elements, or b) if the size of each element is less than a threshold.
 
-The following directives control when this special encoding is used : 
+The following directives control when this special encoding, memory efficient encoding is used : 
 
     hash-max-zipmap-entries 64 (hash-max-ziplist-entries for Redis >= 2.6)
     hash-max-zipmap-value 512  (hash-max-ziplist-value for Redis >= 2.6)
@@ -15,11 +15,15 @@ The following directives control when this special encoding is used :
     zset-max-ziplist-entries 128
     zset-max-ziplist-value 64
 
-To optimize memory usage, you would need to tweak the above settings based on your data. Here is where memory analyzer proves useful.
+The default settings are a good start, but it is possible to achieve greater memory savings by adjusting these settings according to your data. The memory analyzer helps you find the best value for these parameters based on your data. Run the analyzer on your dump.rdb file, and then open the generated csv file.
 
-TBD : Explain how memory analyzer can help identifying the right values for these parameters.
+Start by filtering on type=list and encoding=linkedlist. If there are no matching rows, or the number of filtered rows is very small, you already are using memory efficiently.
 
-## Integer Sets - 16, 32 or 64 bits
+Otherwise, look at the columns `num_elements` and `len_largest_element`, and compare them to the settings `list-max-ziplist-entries` and `list-max-ziplist-value`. Try to find a value for these two settings such that most linkedlists are converted to ziplists.
+
+Similarly, perform the same steps for hashmaps and sorted sets, and find the optimum configuration values.
+
+## Use Integer Sets instead of Hashtable based Sets
 
 ## Avoid Strings smaller than 200 bytes
 

@@ -9,3 +9,12 @@ The dump file stores the unix time in milliseconds precision. This does not have
 
 If you know the timezone used while saving records in redis, you can always convert the UTC time back to the correct timezone.
 
+### Reported memory does not match the actual memory used. What's wrong?
+The memory reported by this tool is approximate. In general, the reported memory should be within 10% of what is reported by [info](http://redis.io/commands/info)
+
+Also note that the tool does not (and cannot) account for the following - 
+
+ 1. Memory used by client buffers
+ 2. Memory used for pub/sub
+ 3. Redis process overheads
+

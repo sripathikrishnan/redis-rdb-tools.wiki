@@ -19,7 +19,7 @@ The default settings are a good start, but it is possible to achieve greater mem
 
 Start by filtering on type=list and encoding=linkedlist. If there are no matching rows, or the number of filtered rows is very small, you already are using memory efficiently.
 
-Otherwise, look at the columns `num_elements` and `len_largest_element`, and compare them to the settings `list-max-ziplist-entries` and `list-max-ziplist-value`. Try to find a value for these two settings such that most linkedlists are converted to ziplists.
+Otherwise, look at the columns `num_elements` and `len_largest_element`, and compare them to the settings `list-max-ziplist-entries` and `list-max-ziplist-value`. Try to find a value for these two settings such that most linkedlists are converted to ziplists. But remember, this is a balancing act - you don't want to set an extremely large value, because then you would start consuming a lot of CPU cycles. 
 
 Similarly, perform the same steps for hashmaps and sorted sets, and find the optimum configuration values.
 

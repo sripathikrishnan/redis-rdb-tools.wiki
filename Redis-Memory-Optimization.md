@@ -4,24 +4,29 @@ Redis keeps all its data in memory, and so it is important to optimize memory us
 
 ## Special Encoding for Small Aggregate Objects
 
-Redis uses a special, memory-efficient encoding if a list, sorted set or hash contains a) small number of elements, or b) if the size of each element is less than a threshold.
+Redis uses a special, memory-efficient encoding if a list, sorted set or hash contains meets the following criteria - 
 
-The following directives control when this special encoding, memory efficient encoding is used : 
+ 1. Number of elements is less than the setting `<datatype>-max-ziplist-entries`
+ 2. Size (in bytes) of each and every element in the list/set/zset is less than the setting `<datatype>-max-ziplist-value`
 
-    hash-max-zipmap-entries 64 (hash-max-ziplist-entries for Redis >= 2.6)
-    hash-max-zipmap-value 512  (hash-max-ziplist-value for Redis >= 2.6)
+The following settings in redis.conf control this behaviour :
+
+    hash-max-ziplist-entries 64
+    hash-max-ziplist-value 512
     list-max-ziplist-entries 512
     list-max-ziplist-value 64
     zset-max-ziplist-entries 128
     zset-max-ziplist-value 64
 
-The default settings are a good start, but it is possible to achieve greater memory savings by adjusting these settings according to your data. The memory analyzer helps you find the best value for these parameters based on your data. Run the analyzer on your dump.rdb file, and then open the generated csv file.
+The default settings are a good start, but it is possible to achieve greater memory savings by adjusting them according to your data. The memory analyzer helps you find the best value for these parameters based on your data. Run the analyzer on your dump.rdb file, and then open the generated csv file.
 
 Start by filtering on type=list and encoding=linkedlist. If there are no matching rows, or the number of filtered rows is very small, you already are using memory efficiently.
 
-Otherwise, look at the columns `num_elements` and `len_largest_element`, and compare them to the settings `list-max-ziplist-entries` and `list-max-ziplist-value`. Try to find a value for these two settings such that most linkedlists are converted to ziplists. But remember, this is a balancing act - you don't want to set an extremely large value, because then you would start consuming a lot of CPU cycles. 
+Otherwise, look at the columns `num_elements` and `len_largest_element`, and compare them to the settings `list-max-ziplist-entries` and `list-max-ziplist-value`. Try to find a value for these two settings such that most linkedlists are converted to ziplists.
 
-Similarly, perform the same steps for hashmaps and sorted sets, and find the optimum configuration values.
+But remember, this is a balancing act - you don't want to set an extremely large value, because then you would start consuming a lot of CPU cycles. 
+
+Repeat the steps for hashmaps and sorted sets. 
 
 ## Use Integer Sets instead of Hashtable based Sets
 

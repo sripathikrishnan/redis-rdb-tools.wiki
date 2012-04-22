@@ -9,7 +9,7 @@ The dump file stores the unix time in milliseconds precision. This does not have
 
 If you know the timezone used while saving records in redis, you can always convert the UTC time back to the correct timezone.
 
-### Reported memory does not match the actual memory used. What's wrong?
+### Why doesn't reported memory match actual memory used?
 The memory reported by this tool is approximate. In general, the reported memory should be within 10% of what is reported by [info](http://redis.io/commands/info)
 
 Also note that the tool does not (and cannot) account for the following - 
@@ -18,3 +18,9 @@ Also note that the tool does not (and cannot) account for the following -
  2. Memory used for pub/sub
  3. Redis process overheads
 
+### What else can I do with this parser?
+ 1.  Export redis into a relational database like MySQL
+ 2.  Export redis into a full text search engine like solr or amazon cloud search, so that you can do (almost) real time, full text search.
+ 3.  Merge or split dump files. This is useful if you using several instances of Redis and shard your data
+ 4.  Build a UI/Explorer for the data in Redis
+ 5.  Build a tool that recommends changes that would reduce memory usage. The tool can recommend appropriate values for settings in redis.conf. It can also detect small strings that should instead be stored in a hash. Several other interesting possibilities exist.

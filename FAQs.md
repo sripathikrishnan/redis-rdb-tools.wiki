@@ -24,3 +24,15 @@ Also note that the tool does not (and cannot) account for the following -
  3.  Merge or split dump files. This is useful if you using several instances of Redis and shard your data
  4.  Build a UI/Explorer for the data in Redis
  5.  Build a tool that recommends changes that would reduce memory usage. The tool can recommend appropriate values for settings in redis.conf. It can also detect small strings that should instead be stored in a hash. Several other interesting possibilities exist.
+
+### I don't like Python; is such a parser available in language X?
+Yes. 
+ 1. [redis-rdb](https://github.com/nrk/redis-rdb) is written in Ruby
+ 2. [rdbhs](https://github.com/esmooov/rdbhs) is written in Haskell
+ 3. [rdb-parser](https://github.com/pconstr/rdb-parser) is written in Node.js
+
+You should directly contact the respective authors in case you have questions.
+
+You can always create a parser for your language of choice. The [dump file specification](https://github.com/sripathikrishnan/redis-rdb-tools/wiki/Redis-RDB-Dump-File-Format) is straightforward. The parser code is contained in a single file - [parser.py](https://github.com/sripathikrishnan/redis-rdb-tools/blob/master/rdbtools/parser.py), so it should be easy to port. 
+
+You can reuse the [test dump files](https://github.com/sripathikrishnan/redis-rdb-tools/tree/master/tests/dumps) to test your parser implementation. [parser_tests.py](https://github.com/sripathikrishnan/redis-rdb-tools/blob/master/tests/parser_tests.py) uses these dump files to ensure the parser is working properly. You can use these tests as a starting point for your parser implementation.

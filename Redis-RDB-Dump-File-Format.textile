@@ -176,6 +176,8 @@ h2. Hash Encoding
 
 h2. Zipmap Encoding
 
+NOTE : Zipmap encoding are deprecated starting Redis 2.6. Small hashmaps are now encoded using ziplists.
+
 A Zipmap is a hashmap that has been serialized to a string. In essence, the key value pairs are stored sequentially. Looking up a key in this structure is O(N). This structure is used instead of a dictionary when the number of key value pairs are small.
 
 To parse a zipmap, first a string is read from the stream using "String Encoding". This string is the envelope of the zipmap. The contents of this string represent the zipmap.
@@ -233,15 +235,22 @@ The various encodings of this flag are shown below :
 # |00pppppp| - 1 byte : String value with length less than or equal to 63 bytes (6 bits).
 # |01pppppp|qqqqqqqq| - 2 bytes : String value with length less than or equal to 16383 bytes (14 bits).
 # |10______|qqqqqqqq|rrrrrrrr|ssssssss|tttttttt| - 5 bytes : String value with length greater than or equal to 16384 bytes.
-# |1100____| - 1 byte : Integer encoded as int16_t (2 bytes).
-# |1101____| - 1 byte : Integer encoded as int32_t (4 bytes).
-# |1110____| - 1 byte : Integer encoded as int64_t (8 bytes).
+# |1100____| - Read next 2 bytes as a 16 bit signed integer
+# |1101____| - Read next 4 bytes as a 32 bit signed integer
+# |1110____| - Read next 8 bytes as a 64 bit signed integer
+# |11110000| - Read next 3 bytes as a 24 bit signed integer
+# |11111110| - Read next byte as an 8 bit signed integer
+# |1111xxxx| - (with xxxx between 0000 and 1101) immediate 4 bit integer. Unsigned integer from 0 to 12. The encoded value is actually from 1 to 13 because 0000 and 1111 can not be used, so 1 should be subtracted from the encoded 4 bit value to obtain the right value.
 
 *Raw Bytes* : After the special flag, the raw bytes of entry follow. The number of bytes was previously determined as part of the special flag.
 
 *Worked Example 1*
-@23 23 00 00 00 1e 00 00 00 04 00 00 e0 ff ff ff ff ff ff ff 7f 0a d0 ff ff 00 00 06 c0 fc 3f 04 c0 3f 00 ff ... @
-@  |           |           |     |                             |                 |           |           |       @
+
+<pre>
+23 23 00 00 00 1e 00 00 00 04 00 00 e0 ff ff ff ff ff ff ff 7f 0a d0 ff ff 00 00 06 c0 fc 3f 04 c0 3f 00 ff ... 
+  |           |           |     |                             |                 |           |           |       
+
+</pre>
 
 # Start by decoding this using "String Encoding". @23@ is the length of the string, therefore we will read the next 35 bytes till @ff@
 # Now, we are parsing the string starting at @23 00 00 ...@ using "Ziplist encoding"
@@ -301,6 +310,7 @@ A sorted list in ziplist encoding is stored just like the Ziplist described abov
 As you see, the scores follow each element.
 
 h2. Hashmap in Ziplist Encoding
+
 In this, key=value pairs of a hashmap are stored as successive entries in a ziplist. 
 
 Note : This was introduced in rdb version 4. This deprecates zipmap encoding that was used in earlier versions.
@@ -313,7 +323,7 @@ Note : This was introduced in rdb version 4. This deprecates zipmap encoding tha
    ["us", "washington", "india", "delhi"]
    
 
-h3. CRC32 Check Sum
+h2. CRC32 Check Sum
 
 Starting with RDB Version 5, an 8 byte CRC 32 checksum is added to the end of the file. It is possible to disable this checksum via a parameter in redis.conf.
 When checksum is disabled, this field will have zeroes.

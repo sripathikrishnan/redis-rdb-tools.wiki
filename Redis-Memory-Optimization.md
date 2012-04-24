@@ -9,16 +9,7 @@ Redis uses a special, memory-efficient encoding if a list, sorted set or hash co
  1. Number of elements is less than the setting `<datatype>-max-ziplist-entries`
  2. Size (in bytes) of each and every element in the list/set/zset is less than the setting `<datatype>-max-ziplist-value`
 
-The following settings in redis.conf control this behaviour :
-
-    hash-max-ziplist-entries 64
-    hash-max-ziplist-value 512
-    list-max-ziplist-entries 512
-    list-max-ziplist-value 64
-    zset-max-ziplist-entries 128
-    zset-max-ziplist-value 64
-
-The default settings are a good start, but it is possible to achieve greater memory savings by adjusting them according to your data. The memory analyzer helps you find the best value for these parameters based on your data. Run the analyzer on your dump.rdb file, and then open the generated csv file.
+The default settings in redis.conf are a good start, but it is possible to achieve greater memory savings by adjusting them according to your data. The memory analyzer helps you find the best value for these parameters based on your data. Run the analyzer on your dump.rdb file, and then open the generated csv file.
 
 Start by filtering on type=list and encoding=linkedlist. If there are no matching rows, or the number of filtered rows is very small, you already are using memory efficiently.
 
@@ -28,15 +19,30 @@ But remember, this is a balancing act - you don't want to set an extremely large
 
 Repeat the steps for hashmaps and sorted sets. 
 
-## Use Integer Sets instead of Hashtable based Sets
+## Use Integer IDs
+
+Always use integer ids for objects. Avoid GUIDs or other unique strings to identify an object.
+
+IDs for objects are likely to be used in other data structures such as lists, sets and sorted sets. When you use integers, Redis can use a compact representation to save memory. Some examples of how Redis optimizes : 
+
+ 1. Sets have a special encoding called Integer Sets. If your set contains only integers, an Intset will save you a lot of memory. See section on Integer Sets below.
+ 2. In Zip Lists, integers are encoded using a variable number of bytes. In other words, small integers use less memory.
+ 3. Redis has a shared pool of integers less than 10000. This shared pool of objects is used whenever the key or value in a hashtable is an integer less than 10000.
+ 4. Even if the integer is greater than 10000, the hashtable will avoid a separate string + pointer overhead, so you are still better off than using a string.
+
+In short, use Integers whenever you can. Also, see : http://stackoverflow.com/questions/10109921/username-or-id-for-keys-in-redis/10110407#10110407
+
+## Use Int Sets instead of Hashtable based Sets
+
+IntSet is essentially a sorted array of numbers. Inserting or retrieving a number takes O(log N) operations - its basically a binary search. But because this is only used for small sets, the amortized cost of the operation is still O(1)
+
+Int Sets come in 3 flavours - 16bits, 32 bits or 64 bits. If you only use 16 bit numbers, the 16 bit version will be used. If one of your elements in greater than 2^15, Redis will automatically use 32 bits for each number. Similarly, when an element exceeds 3^31, Redis will convert the array to a 64 bit array.
+
+TBD If you already use integers for your objects ids, then you are mostly 
 
 ## Avoid Strings smaller than 200 bytes
 
 String data type has an overhead of about about 90 bytes on a 64 bit machine. In other words, calling `set foo bar` uses about 96 bytes, of which 90 bytes is overhead.
-
-## Use Integer IDs
-
-Always use integer ids for objects. See http://stackoverflow.com/questions/10109921/username-or-id-for-keys-in-redis/10110407#10110407
 
 ## Use lists instead of dictionaries for small, consistent objects
 

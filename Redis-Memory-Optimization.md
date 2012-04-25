@@ -38,7 +38,9 @@ IntSet is essentially a sorted array of numbers. Inserting or retrieving a numbe
 
 Int Sets come in 3 flavours - 16bits, 32 bits or 64 bits. If you only use 16 bit numbers, the 16 bit version will be used. If one of your elements in greater than 2^15, Redis will automatically use 32 bits for each number. Similarly, when an element exceeds 3^31, Redis will convert the array to a 64 bit array.
 
-TBD If you already use integers for your objects ids, then you are mostly 
+In contrast, the regular implementation of Set uses a Hashtable. This has a lot of memory overheads.
+
+To save memory, store integers in your sets. That way, Redis will automatically use the most memory efficient data structure. 
 
 ## Avoid Strings smaller than 200 bytes
 
@@ -63,5 +65,6 @@ Don't use this technique if -
 The memory analyzer output has a column "bytes_saved_if_converted_to_list" against every hash. Sum up this column and see how much memory you'd save if you make that change. If it is significant and worth the added complexity, go ahead and make that change.
 
 ## Use Bitmaps to encode data
+
 
 ## Create your own data types

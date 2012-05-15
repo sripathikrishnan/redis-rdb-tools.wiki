@@ -74,4 +74,8 @@ The memory analyzer output has a column "bytes_saved_if_converted_to_list" again
 
 ## Use Bitmaps to encode data
 
-## Create your own data types
+See http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/
+
+## Create your own data types using Lua scripts and String data type
+
+TBD

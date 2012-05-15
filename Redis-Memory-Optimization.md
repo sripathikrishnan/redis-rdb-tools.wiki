@@ -42,9 +42,17 @@ In contrast, the regular implementation of Set uses a Hashtable. This has a lot 
 
 To save memory, store integers in your sets. That way, Redis will automatically use the most memory efficient data structure. 
 
-## Avoid Strings smaller than 200 bytes
+## Avoid Small Strings
 
 String data type has an overhead of about about 90 bytes on a 64 bit machine. In other words, calling `set foo bar` uses about 96 bytes, of which 90 bytes is overhead.
+
+You should use the String data type only if : 
+
+ 1. The value is at least greater than 100 bytes
+ 2. You are storing encoded data in the string - JSON encoded or Protocol buffer
+ 3. You are using the string data type as an array or a bitset
+
+If you are not doing any of the above, use hashes instead. See this [Instagram article on how they stored hundreds of millions of key value pairs in Redis](http://instagram-engineering.tumblr.com/post/12202313862/storing-hundreds-of-millions-of-simple-key-value-pairs).
 
 ## Use lists instead of dictionaries for small, consistent objects
 
@@ -65,6 +73,5 @@ Don't use this technique if -
 The memory analyzer output has a column "bytes_saved_if_converted_to_list" against every hash. Sum up this column and see how much memory you'd save if you make that change. If it is significant and worth the added complexity, go ahead and make that change.
 
 ## Use Bitmaps to encode data
-
 
 ## Create your own data types

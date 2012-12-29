@@ -30,6 +30,7 @@ Yes.
  1. [redis-rdb](https://github.com/nrk/redis-rdb) is written in Ruby
  2. [rdbhs](https://github.com/esmooov/rdbhs) is written in Haskell
  3. [rdb-parser](https://github.com/pconstr/rdb-parser) is written in Node.js
+ 4. [rdb](https://github.com/titanous/rdb) is written in Go
 
 You should directly contact the respective authors in case you have questions.
 

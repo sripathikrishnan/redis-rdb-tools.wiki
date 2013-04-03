@@ -1,8 +1,10 @@
 ### What Python versions are supported?
-Python 2.6 and 2.7. It should be trivial to port to Python 3.x, but I haven't tried that out as yet.
+ * Python 2.6 and 2.7 are officially supported. We have tests in place to ensure ongoing support.
+ * [Mark Costello](https://github.com/mcos) added support for Python 2.5 in his [redis-rdb-tools clone](https://github.com/sripathikrishnan/redis-rdb-tools). If you need python 2.5 support, please add a comment to [Issue#25](https://github.com/sripathikrishnan/redis-rdb-tools/pull/25).
+ * [Alexey Popravka](https://github.com/popravich) added support for Python 3.0 in his [redis-rdb-tools-clone](https://github.com/popravich/redis-rdb-tools). If you need Python 3.x support, please create a new ticket, and I will try my best to work on it.
 
 ### What dump file versions are supported?
-All Versions. We have unit tests for versions 2 through 6. 
+All Versions. We have unit tests for versions 2 through 6. If you happen to have a version 1 dump file, please upload it to a new issue, and I will gladly add unit tests for it as well.
 
 ### Why doesn't expiry datetime match what's in the dump file?
 The dump file stores the unix time in milliseconds precision. This does not have the timezone information. The parser converts this unix time into [UTC](http://en.wikipedia.org/wiki/Coordinated_Universal_Time). Your local clock may or may not be running UTC, and hence the difference.

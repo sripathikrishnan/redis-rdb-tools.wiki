@@ -68,7 +68,7 @@ Each key value pair has 4 parts -
 
 h4. Key Expiry Timestamp
 
-This section starts with a one byte flag. A value of @FD@ indicates expiry is specified in seconds. A value of @FC@ indicates expiry in specified in millseconds.
+This section starts with a one byte flag. A value of @FD@ indicates expiry is specified in seconds. A value of @FC@ indicates expiry in specified in milliseconds.
 
 If time is specified in ms, the next 8 bytes represent the unix time  This number is a unix time stamp in either seconds or milliseconds precision, and represents the expiry of this key.
 
@@ -110,7 +110,7 @@ This is how length encoding works :
 # One byte is read from the stream, and the two most significant bits are read.
 # If starting bits are @00@, then the next 6 bits represent the length
 # If starting bits are @01@, then an additional byte is read from the stream. The combined 14 bits represent the length
-# If starting bits are @10@, then the remaining 6 bits are discared. Additional 4 bytes are read from the stream, and those 4 bytes represent the length
+# If starting bits are @10@, then the remaining 6 bits are discarded. Additional 4 bytes are read from the stream, and those 4 bytes represent the length
 # If starting bits are @11@, then the next object is encoded in a special format. The remaining 6 bits indicate the format. This encoding is generally used to store numbers as strings, or to store encoded strings. See String Encoding
 
 As a result of this encoding - 
@@ -258,7 +258,7 @@ The various encodings of this flag are shown below :
 # The next 4 bytes @1e 00 00 00@ represent the offset to the tail entry. @1e@ = 30, and this is a 0 based offset. 0th position = @23@, 1st position = @00@ and so on. It follows that the last entry starts at @04 c0 3f 00 ..@
 # The next 2 bytes @04 00@ represent the number of entries in this list.
 # From now on, we start reading the entries
-# @00@ represents the lenght of previous entry. 0 indicates this is the first entry.
+# @00@ represents the length of previous entry. 0 indicates this is the first entry.
 # @e0@ is the special flag. Since it starts with the bit pattern @1110____@, we read the next 8 bytes as an integer. This is the first entry of the list.
 # We now start the second entry
 # @0a@ is the length of the previous entry. 10 bytes = 1 byte for prev. length + 1 byte for special flag + 8 bytes for integer.
@@ -298,7 +298,7 @@ Within this string, the Intset has a very simple layout :
 # The first 4 bytes @04 00 00 00@ is the encoding. Since this evaluates to 4, we know we are dealing with 32 bit integers
 # The next 4 bytes @03 00 00 00@ is the length of contents. So, we know we are dealing with 3 integers, each 4 byte long
 # From now on, we read in groups of 4 bytes, and convert it into a unsigned integer
-# Thus, our intset looks like - @0x0000FFFC, 0x0000FFFD, 0x0000FFFE@. Notice that the integers are in little endian format i.e. least signinficant bit came first.
+# Thus, our intset looks like - @0x0000FFFC, 0x0000FFFD, 0x0000FFFE@. Notice that the integers are in little endian format i.e. least significant bit came first.
 
 h2. Sorted Set as Ziplist Encoding
 

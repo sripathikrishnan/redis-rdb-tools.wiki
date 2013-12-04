@@ -305,7 +305,7 @@ h2. Sorted Set as Ziplist Encoding
 A sorted list in ziplist encoding is stored just like the Ziplist described above. Each element in the sorted set is followed by its score in the ziplist.
 
 *Example*
-['Manchester City', 1, 'Manchester United', 2, 'Totenham', 3]
+['Manchester City', 1, 'Manchester United', 2, 'Tottenham', 3]
 
 As you see, the scores follow each element.
 

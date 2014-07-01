@@ -30,7 +30,7 @@ $value-type                 # This key value pair doesn't have an expiry. $value
 $string-encoded-key
 $encoded-value
 ----------------------------
-FE $length-encoding         # Previos db ends, next db starts. Database number read using length encoding.
+FE $length-encoding         # Previous db ends, next db starts. Database number read using length encoding.
 ----------------------------
 ...                         # Key value pairs for this database, additonal database
                             
@@ -70,7 +70,7 @@ h4. Key Expiry Timestamp
 
 This section starts with a one byte flag. A value of @FD@ indicates expiry is specified in seconds. A value of @FC@ indicates expiry in specified in milliseconds.
 
-If time is specified in ms, the next 8 bytes represent the unix time  This number is a unix time stamp in either seconds or milliseconds precision, and represents the expiry of this key.
+If time is specified in ms, the next 8 bytes represent the unix time  This number is an unix time stamp in either seconds or milliseconds precision, and represents the expiry of this key.
 
 See the section "Redis Length Encoding" on how this number is encoded.
 

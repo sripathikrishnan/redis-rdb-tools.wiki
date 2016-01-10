@@ -36,9 +36,9 @@ In short, use Integers whenever you can. Also, see : http://stackoverflow.com/qu
 
 IntSet is essentially a sorted array of numbers. Inserting or retrieving a number takes O(log N) operations - its basically a binary search. But because this is only used for small sets, the amortized cost of the operation is still O(1)
 
-Int Sets come in 3 flavours - 16bits, 32 bits or 64 bits. If you only use 16 bit numbers, the 16 bit version will be used. If one of your elements in greater than 2^15, Redis will automatically use 32 bits for each number. Similarly, when an element exceeds 3^31, Redis will convert the array to a 64 bit array.
+Int Sets come in 3 flavours - 16bits, 32 bits or 64 bits. If you only use 16 bit numbers, the 16 bit version will be used. If one of your elements in greater than 2^15, Redis will automatically use 32 bits for each number. Similarly, when an element exceeds 2^31, Redis will convert the array to a 64 bit array.
 
-In contrast, the regular implementation of Set uses a Hashtable. This has a lot of memory overheads.
+In contrast, the regular implementation of Set uses a Hashtable. This has a lot of memory overhead.
 
 To save memory, store integers in your sets. That way, Redis will automatically use the most memory efficient data structure. 
 

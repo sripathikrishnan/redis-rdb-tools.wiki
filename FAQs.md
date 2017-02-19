@@ -1,7 +1,6 @@
 ### What Python versions are supported?
- * Python 2.6 and 2.7 are officially supported. We have tests in place to ensure ongoing support.
+ * Python 2.6, 2.7, 3.4, and 3.5 are officially supported. We have tests in place to ensure ongoing support.
  * [Mark Costello](https://github.com/mcos) added support for Python 2.5 in his [redis-rdb-tools clone](https://github.com/sripathikrishnan/redis-rdb-tools). If you need python 2.5 support, please add a comment to [Issue#25](https://github.com/sripathikrishnan/redis-rdb-tools/pull/25).
- * [Alexey Popravka](https://github.com/popravich) added support for Python 3.0 in his [redis-rdb-tools-clone](https://github.com/popravich/redis-rdb-tools). If you need Python 3.x support, please create a new ticket, and I will try my best to work on it.
 
 ### What dump file versions are supported?
 All Versions. We have unit tests for versions 2 through 6. If you happen to have a version 1 dump file, please upload it to a new issue, and I will gladly add unit tests for it as well.

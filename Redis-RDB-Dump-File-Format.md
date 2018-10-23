@@ -191,6 +191,7 @@ A Zipmap is a hashmap that has been serialized to a string. In essence, the key 
 To parse a zipmap, first a string is read from the stream using "String Encoding". This string is the envelope of the zipmap. The contents of this string represent the zipmap.
 
 The structure of a zipmap within this string is as follows - 
+
 `<zmlen><len>"foo"<len><free>"bar"<len>"hello"<len><free>"world"<zmend>`
 
 1. *zmlen* : Is a 1 byte length that holds the size of the zip map. If it is greater than or equal to 254, value is not used. You will have to iterate the entire zip map to find the length.
@@ -199,6 +200,7 @@ The structure of a zipmap within this string is as follows -
 4. *zmend* : Always 255. Indicates the end of the zipmap.
 
 *Worked Example*
+
 `18 02 06 4d 4b 44 31 47 36 01 00 32 05 59 4e 4e 58 4b 04 00 46 37 54 49 ff ..`
 
 1. Start by decoding this using "String Encoding". You will notice that `18` is the length of the string. Accordingly, we will read the next 24 bytes i.e. upto `ff`
@@ -225,6 +227,7 @@ A Ziplist is a list that has been serialized to a string. In essence, the elemen
 To parse a ziplist, first a string is read from thee stream using "String Encoding". This string is the envelope of the ziplist. The contents of this string represent the ziplist.
 
 The structure of a ziplist within this string is as follows -
+
 `<zlbytes><zltail><zllen><entry><entry><zlend>`
 
 1. *zlbytes* : This is a 4 byte unsigned integer representing the total size in bytes of the zip list. The 4 bytes are in little endian format - the least signinficant bit comes first.
@@ -234,6 +237,7 @@ The structure of a ziplist within this string is as follows -
 5. *zlend* : Is always equal to `255`. It represents the end of the zip list.
 
 Each entry in the zip list has the following format :
+
 `<length-prev-entry><special-flag><raw-bytes-of-entry>`
 
 *length-prev-entry* : This field stores the length of the previous entry, or 0 if this is the first entry. This allows easy traversal of the list in the reverse direction. This length is stored in either 1 byte or in 5 bytes. If the first byte is less than or equal to 253, it is considered as the length. If the first byte is 254, then the next 4 bytes are used to store the length. The 4 bytes are read as an unsigned integer.
@@ -293,6 +297,7 @@ An Intset has an external interface of a Set.
 To parse an Intset, first a string is read from thee stream using "String Encoding". This string is the envelope of the Intset. The contents of this string represent the Intset.
 
 Within this string, the Intset has a very simple layout :
+
 `<encoding><length-of-contents><contents>`
 
 1. *encoding* : is a 32 bit unsigned integer. It has 3 possible values - 2, 4 or 8. It indicates the size in bytes of each integer stored in contents. And yes, this is wasteful - we could have stored the same information in 2 bits.
@@ -300,6 +305,7 @@ Within this string, the Intset has a very simple layout :
 3. *contents* : is an array of $length-of-contents bytes. It contains the binary tree of integers
 
 *Example*
+
 `14 04 00 00 00 03 00 00 00 fc ff 00 00 fd ff 00 00 fe ff 00 00 ...`
 
 1. Start by decoding this using "String Encoding". `14` is the length of the string, therefore we will read the next 20 bytes till `00`
@@ -314,6 +320,7 @@ Within this string, the Intset has a very simple layout :
 A sorted list in ziplist encoding is stored just like the Ziplist described above. Each element in the sorted set is followed by its score in the ziplist.
 
 *Example*
+
 ['Manchester City', 1, 'Manchester United', 2, 'Tottenham', 3]
 
 As you see, the scores follow each element.
@@ -325,6 +332,7 @@ In this, key=value pairs of a hashmap are stored as successive entries in a zipl
 Note : This was introduced in rdb version 4. This deprecates zipmap encoding that was used in earlier versions.
 
 *Example*
+
    {"us" => "washington", "india" => "delhi"} 
 
    is stored in a ziplist as :

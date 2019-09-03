@@ -13,7 +13,7 @@ At a high level, the RDB file has the following structure
 ```
 ----------------------------# RDB is a binary format. There are no new lines or spaces in the file.
 52 45 44 49 53              # Magic String "REDIS"
-00 00 00 03                 # RDB Version Number in big endian. In this case, version = 0003 = 3
+30 30 30 37                 # 4 digit ASCCII RDB Version Number. In this case, version = "0007" = 7
 ----------------------------
 FE 00                       # FE = code that indicates database selector. db number = 00
 ----------------------------# Key-Value pair starts

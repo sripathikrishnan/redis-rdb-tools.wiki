@@ -32,6 +32,7 @@ Yes.
  2. [rdbhs](https://github.com/esmooov/rdbhs) is written in Haskell
  3. [rdb-parser](https://github.com/pconstr/rdb-parser) is written in Node.js
  4. [rdb](https://github.com/titanous/rdb) is written in Go
+ 5. [rdb-rs](https://github.com/badboy/rdb-rs) is written in Rust
 
 You should directly contact the respective authors in case you have questions.
 
